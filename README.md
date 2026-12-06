@@ -42,6 +42,6 @@ There is currently **no checkout, subscription, advertising integration, or paid
 - [ ] Test all three games on iOS Safari, Android Chrome, and desktop browsers.
 - [ ] Check keyboard navigation and screen-reader labels.
 - [ ] Confirm local-storage behavior and daily puzzle rollover.
-- [ ] Choose and verify static hosting.
+- [ ] Merge the release pull request after approval; this triggers the GitHub Pages deployment workflow on `main`.\n- [ ] Verify the published URL and test the live site on iOS Safari, Android Chrome, and desktop browsers.
 - [ ] Add analytics only with an appropriate privacy notice and consent where required.
 - [ ] Validate any future payment flow in provider test mode before accepting money.

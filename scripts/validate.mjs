@@ -29,4 +29,16 @@ assert.ok(read("sw.js").includes('key.startsWith("infinity-arcade-")'), "Service
 assert.ok(read("sw.js").includes("request.mode === \"navigate\""), "App navigation should use network-first updates");
 assert.ok(read("sw.js").includes("caches.match(\"./index.html\")"), "Offline navigation should fall back to the cached app shell");
 assert.doesNotMatch(html, /IN DEVELOPMENT|COMING SOON/i, "No placeholder game cards should remain");
+
+const gemHtml = read("gem-rush-deluxe.html");
+const gemStart = gemHtml.indexOf(openTag);
+const gemEnd = gemHtml.indexOf(closeTag, gemStart + openTag.length);
+assert.ok(gemStart >= 0 && gemEnd > gemStart, "Expected Gem Rush Deluxe inline game script");
+new Function(gemHtml.slice(gemStart + openTag.length, gemEnd));
+for (const marker of [
+  'id="daily"', "function seeded(seed)", "function dateSeed()",
+  "ia-gemrush-daily-", "function expandPower", "function powerAt",
+  "touchstart", "function finish(won)"
+]) assert.ok(gemHtml.includes(marker), "Missing Gem Rush Deluxe feature marker: " + marker);
+
 console.log("Infinity Arcade validation passed: game JS, PWA manifest, service worker and core feature markers.");

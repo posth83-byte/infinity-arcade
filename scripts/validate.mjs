@@ -25,6 +25,7 @@ assert.equal(manifest.display, "standalone");
 assert.ok(manifest.icons.some(icon => icon.src === "./icon.svg"));
 assert.ok(read("sw.js").includes("caches.open"));
 assert.ok(read("sw.js").includes("infinity-arcade-v2"), "Service worker cache version should change when update strategy changes");
+assert.ok(read("sw.js").includes('key.startsWith("infinity-arcade-")'), "Service worker must only clean up its own caches");
 assert.ok(read("sw.js").includes("request.mode === \"navigate\""), "App navigation should use network-first updates");
 assert.ok(read("sw.js").includes("caches.match(\"./index.html\")"), "Offline navigation should fall back to the cached app shell");
 assert.doesNotMatch(html, /IN DEVELOPMENT|COMING SOON/i, "No placeholder game cards should remain");

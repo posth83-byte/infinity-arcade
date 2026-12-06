@@ -9,12 +9,11 @@ on:
       - "icon.svg"
       - "sw.js"
       - ".github/workflows/deploy-pages.yml"
-  workflow_dispatch:
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
@@ -34,7 +33,12 @@ jobs:
         run: node scripts/validate.mjs
 
   deploy:
+    if: github.event_name == 'push'
     needs: validate
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d25">
+<meta name="description" content="Gem Rush Deluxe — a polished match-three jewel puzzle from Infinity Arcade.">
+<title>Gem Rush Deluxe · Infinity Arcade</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b1c;--panel:#17162e;--line:#4d4775;--gold:#ffd978;--pink:#ff75b5;--mint:#78f0cb;--muted:#a9a7c7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#48316f 0,transparent 42%),radial-gradient(ellipse at 0 70%,#1c3556 0,transparent 38%),var(--bg);color:#fff;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:3px}.shell{width:min(1060px,100% - 28px);margin:auto;padding:16px 0 35px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px}.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:.13em;font-size:12px}.logo{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe68a,#ff77ad 55%,#a27aff);color:#241735;font-size:22px;box-shadow:0 0 28px #ff83c655}.back{color:#d9d4f5;text-decoration:none;font-size:12px;border:1px solid #ffffff25;border-radius:12px;padding:9px 13px}
+.intro{text-align:center;padding:15px 0 18px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.27em;color:var(--gold)}h1{font-size:clamp(35px,7vw,62px);letter-spacing:-.07em;line-height:1;margin:10px 0 8px}.intro p{margin:0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:16px;align-items:start}.panel{background:linear-gradient(145deg,#211d42f2,#12162cf5);border:1px solid #7366a45c;border-radius:23px;box-shadow:0 20px 60px #0006,inset 0 1px #ffffff12}.game{padding:clamp(12px,2.4vw,23px)}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.level{font-size:11px;letter-spacing:.15em;font-weight:900;color:#d9d4f5}.pill{border:1px solid #ffffff24;background:#ffffff0b;border-radius:99px;padding:6px 10px;color:#ddd8f4;font-size:10px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}.stat{background:#ffffff09;border:1px solid #ffffff14;border-radius:14px;padding:9px 12px}.stat small{display:block;color:#a8a4c9;font-size:9px;letter-spacing:.14em;font-weight:900}.stat strong{font-size:clamp(19px,4vw,27px);letter-spacing:-.04em}.progress{height:7px;background:#090d1c;border-radius:99px;overflow:hidden;margin-top:8px}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff73b7,#ffda76,#7df0c9);transition:width .25s}
+.board-wrap{position:relative;padding:clamp(6px,1.5vw,12px);border-radius:23px;background:linear-gradient(145deg,#3b326b,#161c3c 60%,#0d1530);border:1px solid #bba4ff8a;box-shadow:inset 0 3px 22px #0009,0 12px 28px #0006,0 0 35px #a17bff20}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.85vw,7px);touch-action:pan-y;user-select:none}
+.gem{position:relative;display:grid;place-items:center;aspect-ratio:1;border:1px solid #ffffff88;border-radius:27%;padding:0;min-width:0;color:white;font-size:clamp(18px,4.4vw,35px);line-height:1;text-shadow:0 2px 5px #0009;box-shadow:inset 0 2px 4px #fff9,inset 0 -5px 8px #0006,0 4px 7px #0006;transition:transform .13s,filter .13s,opacity .13s;overflow:hidden}
+.gem:before{content:"";position:absolute;left:18%;top:10%;width:35%;height:17%;border-radius:50%;background:#ffffffa8;filter:blur(2px);pointer-events:none}
+.gem[data-kind="0"]{background:radial-gradient(circle at 30% 20%,#ffc3dd,#ff4e9b 43%,#9f145f)}
+.gem[data-kind="1"]{background:radial-gradient(circle at 30% 20%,#ffe4b2,#ff9b43 43%,#a53b20)}
+.gem[data-kind="2"]{background:radial-gradient(circle at 30% 20%,#fff7b2,#ffd43e 43%,#9f7100)}
+.gem[data-kind="3"]{background:radial-gradient(circle at 30% 20%,#c9ffe3,#38d99b 43%,#08754d)}
+.gem[data-kind="4"]{background:radial-gradient(circle at 30% 20%,#d1efff,#56aaff 43%,#273b9d)}
+.gem[data-kind="5"]{background:radial-gradient(circle at 30% 20%,#f2d5ff,#b47aff 43%,#5925a5)}
+.gem.selected{transform:scale(.84);outline:3px solid #fff2a1;outline-offset:-3px;filter:brightness(1.3);box-shadow:0 0 0 3px #ff82c7,0 0 22px #ff82c7}
+.gem.stripe{border:2px solid #fff4a8;box-shadow:0 0 15px #fff2a1,inset 0 0 12px #fff9}.gem.stripe:after{content:"✦";position:absolute;font-size:12px;right:3px;top:1px;color:#fff9}
+.gem.bomb{border:2px solid #ffdc7a;box-shadow:0 0 18px #ffb84e,inset 0 0 12px #fff9}.gem.bomb:after{content:"✹";position:absolute;font-size:14px;color:#fff;filter:drop-shadow(0 1px 3px #000)}
+.gem.color{border:2px solid white;background:conic-gradient(#ff598c,#ffc95e,#5be0ae,#5ab8ff,#bd78ff,#ff598c);box-shadow:0 0 22px #fff8}
+.gem.clearing{transform:scale(.15) rotate(35deg);opacity:0}
+.board.shake{animation:shake .25s}.gem.fall{animation:pop .2s}
+.status{text-align:center;min-height:26px;padding:10px 2px 0;color:#ffe29a;font-weight:800;font-size:12px}
+.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{border:1px solid #ffffff25;border-radius:12px;padding:10px 14px;background:#ffffff0b;color:#f5efff;font-size:10px;font-weight:950;letter-spacing:.08em}.btn.primary{border:0;color:#27162d;background:linear-gradient(120deg,#ffe17b,#ff80b6 58%,#a886ff);box-shadow:0 7px 20px #ff77b533}.btn:disabled{opacity:.4;cursor:not-allowed}
+.side{display:grid;gap:13px}.side .panel{padding:17px}.side h2{margin:0 0 9px;font-size:12px;letter-spacing:.14em}.side p,.side li{color:#b4b1ce;font-size:11px;line-height:1.6}.side ul{padding-left:17px;margin:8px 0 0}.best{font-size:31px;font-weight:950;letter-spacing:-.06em;color:var(--gold)}.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c5c0df;font-size:11px}.toggle input{accent-color:#ff83b8;width:18px;height:18px}
+.overlay{position:absolute;inset:0;display:none;place-items:center;background:#080a1dcc;backdrop-filter:blur(8px);border-radius:22px;z-index:3;padding:20px;text-align:center}.overlay.show{display:grid}.modal{max-width:330px}.modal .emoji{font-size:46px}.modal h2{font-size:27px;margin:8px 0}.modal p{color:#c3bddc;font-size:12px}
+footer{text-align:center;color:#777596;font-size:9px;padding:22px 0 0}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}@keyframes pop{from{transform:scale(.5);opacity:.2}to{transform:scale(1);opacity:1}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.side .panel:last-child{grid-column:1/-1}.shell{width:min(100% - 18px,600px)}header{padding-bottom:12px}.intro{padding-top:10px}}
+@media(max-width:420px){.side{grid-template-columns:1fr 1fr}.side .panel{padding:13px}.stats{gap:5px}.stat{padding:8px}.gem{font-size:clamp(16px,5vw,23px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="brand"><span class="logo">✦</span><span>INFINITY ARCADE<small style="display:block;color:#aaa5c9;font-size:8px;letter-spacing:.22em">GEM RUSH DELUXE</small></span></div><a class="back" href="./index.html">← ARCADE HOME</a></header>
+<section class="intro"><div class="eyebrow">THE JEWEL MATCH CHALLENGE</div><h1>Gem Rush <span style="background:linear-gradient(90deg,#ffe17b,#ff80b6,#aa8cff);-webkit-background-clip:text;background-clip:text;color:transparent">Deluxe</span></h1><p>Match, blast, cascade. Every move can change the board.</p></section>
+<main class="layout"><section class="panel game">
+<div class="topline"><span class="level" id="levelLabel">LEVEL 01 · THE FIRST SPARK</span><span class="pill" id="movesLabel">30 MOVES LEFT</span></div>
+<div class="stats"><div class="stat"><small>SCORE</small><strong id="score">0</strong><div class="progress"><span id="progress"></span></div></div><div class="stat"><small>LEVEL GOAL</small><strong id="goal">2,000</strong></div><div class="stat"><small>COMBO</small><strong id="combo">×1</strong></div></div>
+<div class="board-wrap"><div class="board" id="board" aria-label="Gem Rush game board"></div><div class="overlay" id="overlay"><div class="modal"><div class="emoji" id="modalEmoji">🏆</div><h2 id="modalTitle">Level complete!</h2><p id="modalText">Great matching.</p><button class="btn primary" id="modalButton">NEXT LEVEL</button></div></div></div>
+<div class="status" id="status" role="status" aria-live="polite">Swap two neighbouring gems to make a match of three or more.</div>
+<div class="actions"><button class="btn primary" id="newGame">NEW GAME</button><button class="btn" id="hint">HINT</button><button class="btn" id="shuffle">SHUFFLE</button><button class="btn" id="sound">SOUND: OFF</button></div>
+</section>
+<aside class="side">
+<section class="panel"><h2>PERSONAL BEST</h2><div class="best" id="best">0</div><p>Saved on this device. Beat your own record.</p></section>
+<section class="panel"><h2>POWER GEMS</h2><ul><li><b>4 in a row:</b> striped gem clears a full row or column.</li><li><b>5 in a row:</b> rainbow gem clears one colour.</li><li><b>T or L match:</b> bomb blasts a 3×3 area.</li><li><b>Power + power:</b> combine effects for a mega clear.</li></ul></section>
+<section class="panel"><h2>HOW TO PLAY</h2><p>Tap one gem, then a neighbour. On phones you can also swipe. Build chains: each cascade scores more than the last. Reach the goal before moves run out.</p><label class="toggle"><span>Reduce animations</span><input id="reduced" type="checkbox"></label></section>
+</aside></main><footer>INFINITY ARCADE · PLAY SMARTER · YOUR BEST IS STILL AHEAD</footer></div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),N=8,K=6,icons=['💎','🔴','🟠','🟢','🔵','🟣'];
+let board=[],selected=-1,moves=30,score=0,level=1,combo=1,busy=false,soundOn=false,swipeStart=null,turnToken=0;
+let best=Number(localStorage.getItem('ia-gemrush-deluxe-best')||0);
+const goals=[2000,3200,4500,6000,8000],goal=()=>goals[Math.min(level-1,goals.length-1)];
+$('best').textContent=best.toLocaleString();
+const rand=()=>Math.floor(Math.random()*K),adj=(a,b)=>Math.abs((a>>3)-(b>>3))+Math.abs((a%8)-(b%8))===1;
+function playTone(freq=540,duration=.08){if(!soundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.055,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration);o.onended=()=>c.close()}catch(e){}}
+function findMatches(b){const groups=[];for(let r=0;r<N;r++)for(let c=0;c<N;){let i=r*N+c,v=b[i]?.kind,e=c+1;while(e<N&&b[r*N+e]?.kind===v)e++;if(v!==undefined&&e-c>=3)groups.push({cells:Array.from({length:e-c},(_,x)=>i+x),len:e-c,dir:'h'});c=e}
+for(let c=0;c<N;c++)for(let r=0;r<N;){let i=r*N+c,v=b[i]?.kind,e=r+1;while(e<N&&b[e*N+c]?.kind===v)e++;if(v!==undefined&&e-r>=3)groups.push({cells:Array.from({length:e-r},(_,x)=>(r+x)*N+c),len:e-r,dir:'v'});r=e}return groups}
+function hasMove(b){for(let i=0;i<64;i++)for(let j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){[b[i],b[j]]=[b[j],b[i]];let yes=findMatches(b).length>0;[b[i],b[j]]=[b[j],b[i]];if(yes)return true}return false}
+function fresh(){let b=[];for(let i=0;i<64;i++){let k;do{k=rand()}while((i%8>1&&b[i-1].kind===k&&b[i-2].kind===k)||(i>15&&b[i-8].kind===k&&b[i-16].kind===k));b.push({kind:k,power:''})}if(!hasMove(b))return fresh();return b}
+function render(){const el=$('board');el.innerHTML='';board.forEach((g,i)=>{const b=document.createElement('button');b.type='button';b.className='gem'+(i===selected?' selected':'')+(g.power?' '+g.power:'');b.dataset.kind=g.kind;b.textContent=g.power==='color'?'🌈':g.power==='bomb'?'💣':icons[g.kind];b.setAttribute('aria-label',(g.power||'gem')+' '+(g.kind+1));b.setAttribute('aria-pressed',String(i===selected));b.disabled=busy;b.addEventListener('click',()=>tap(i));b.addEventListener('touchstart',e=>{swipeStart={i,x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});b.addEventListener('touchend',e=>{if(!swipeStart||swipeStart.i!==i)return;const dx=e.changedTouches[0].clientX-swipeStart.x,dy=e.changedTouches[0].clientY-swipeStart.y;if(Math.max(Math.abs(dx),Math.abs(dy))>24){const j=Math.abs(dx)>Math.abs(dy)?i+(dx>0?1:-1):i+(dy>0?8:-8);if(j>=0&&j<64&&adj(i,j))swap(i,j)}swipeStart=null},{passive:true});el.appendChild(b)});
+$('score').textContent=score.toLocaleString();$('goal').textContent=goal().toLocaleString();$('movesLabel').textContent=moves+' MOVES LEFT';$('combo').textContent='×'+combo;$('progress').style.width=Math.min(100,score/goal()*100)+'%';$('levelLabel').textContent='LEVEL '+String(level).padStart(2,'0')+' · '+(['THE FIRST SPARK','CRYSTAL CAVERN','STARFALL','ROYAL VAULT','INFINITY PEAK'][Math.min(level-1,4)])}
+function say(t){$('status').textContent=t}
+function powerAt(groups){const counts=new Map();groups.forEach(g=>g.cells.forEach(i=>counts.set(i,(counts.get(i)||0)+1)));const cross=[...counts].find(([,n])=>n>1);if(cross)return {i:cross[0],p:'bomb'};const long=groups.filter(g=>g.len>=5).sort((a,b)=>b.len-a.len)[0];if(long)return {i:long.cells[Math.floor(long.cells.length/2)],p:'color'};const four=groups.filter(g=>g.len===4).sort((a,b)=>b.len-a.len)[0];if(four)return {i:four.cells[1],p:'stripe'};return null}
+function expandPower(b,hits){let set=new Set(hits),queue=[...set];while(queue.length){const i=queue.pop(),g=b[i];if(!g?.power)continue;let extra=[];if(g.power==='stripe'){const row=i>>3,col=i%8;for(let n=0;n<8;n++)extra.push(g.axis==='v'?n*8+col:row*8+n)}else if(g.power==='bomb'){for(let r=Math.max(0,(i>>3)-1);r<=Math.min(7,(i>>3)+1);r++)for(let c=Math.max(0,(i%8)-1);c<=Math.min(7,(i%8)+1);c++)extra.push(r*8+c)}else if(g.power==='color'){const target=g.targetKind??g.kind;for(let n=0;n<64;n++)if(b[n]?.kind===target)extra.push(n)}extra.forEach(n=>{if(!set.has(n)){set.add(n);queue.push(n)}})}return set}
+function collapse(){for(let c=0;c<8;c++){let vals=[];for(let r=7;r>=0;r--){const g=board[r*8+c];if(g)vals.push(g)}while(vals.length<8)vals.push({kind:rand(),power:''});for(let r=7;r>=0;r--)board[r*8+c]=vals[7-r]}}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+async function resolve(initial){busy=true;let hits=initial,chain=0;while(hits&&hits.size){chain++;combo=chain;const power=powerAt(findMatches(board));if(power&&hits.has(power.i)){const g=board[power.i];g.power=power.p;if(power.p==='color')g.targetKind=g.kind;if(power.p==='stripe')g.axis=findMatches(board).find(x=>x.cells.includes(power.i))?.dir||'h';hits.delete(power.i);say(power.p==='color'?'RAINBOW GEM CREATED!':power.p==='bomb'?'MEGA BOMB CREATED!':'STRIPED GEM CREATED!')}
+hits=expandPower(board,hits);score+=hits.size*60*chain;playTone(480+chain*100,.1);hits.forEach(i=>{if(board[i])board[i]=null});render();await delay($('reduced').checked?30:170);collapse();render();await delay($('reduced').checked?20:100);hits=new Set(findMatches(board).flatMap(g=>g.cells));if(chain>12)break}
+combo=1;busy=false;render();if(score>best){best=score;localStorage.setItem('ia-gemrush-deluxe-best',String(best));$('best').textContent=best.toLocaleString()}
+if(score>=goal())finish(true);else if(moves<=0)finish(false);else if(!hasMove(board)){board=fresh();say('No moves left on the board — fresh gems!')}else say(chain>1?'Amazing! '+chain+' cascades!':'Nice match! Keep the chain going.')}
+function finish(won){busy=true;$('modalEmoji').textContent=won?'🏆':'💫';$('modalTitle').textContent=won?'Level complete!':'Out of moves';$('modalText').textContent=won?'You scored '+score.toLocaleString()+' points. Ready for the next challenge?':'You scored '+score.toLocaleString()+'. Try a different strategy and beat your best.';$('modalButton').textContent=won?'NEXT LEVEL':'TRY AGAIN';$('modal').classList.add('show')}
+function hideModal(){$('modal').classList.remove('show')}
+async function swap(a,b){if(busy||!adj(a,b))return;selected=-1;[board[a],board[b]]=[board[b],board[a]];const groups=findMatches(board);if(!groups.length){[board[a],board[b]]=[board[b],board[a]];render();say('No match that time. Try a different swap.');playTone(180,.05);return}moves--;render();say('Sweet match!');await resolve(new Set(groups.flatMap(g=>g.cells)))}
+function tap(i){if(busy)return;if(selected<0){selected=i;render();return}if(selected===i){selected=-1;render();return}if(!adj(selected,i)){selected=i;render();return}swap(selected,i)}
+function newGame(){hideModal();level=1;startLevel()}
+function startLevel(){board=fresh();moves=30;score=0;selected=-1;busy=false;combo=1;render();say('Find matches of 3+. Four, five and T-shaped matches create power gems.')}
+function hint(){if(busy)return;for(let i=0;i<64;i++)for(let j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){[board[i],board[j]]=[board[j],board[i]];let yes=findMatches(board).length>0;[board[i],board[j]]=[board[j],board[i]];if(yes){selected=i;render();say('Try the glowing gem and its neighbour.');return}}}
+function shuffle(){if(busy)return;board=fresh();selected=-1;render();say('Board shuffled. New combinations await.')}
+$('newGame').onclick=newGame;$('hint').onclick=hint;$('shuffle').onclick=shuffle;$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');playTone(700)};$('modalButton').onclick=()=>{hideModal();if(score>=goal()){level++;startLevel()}else startLevel()};
+$('modal').id='overlay';$('overlay').id='modal';
+startLevel();
+})();
+</script></body></html>

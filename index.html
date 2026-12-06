@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b12">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="Infinity Arcade — sharp daily puzzles, clever games and new challenges. Play Codebreak free.">
 <meta property="og:title" content="Infinity Arcade — Play smarter">
 <meta property="og:description" content="One daily code. Eight attempts. Can you crack it?">
@@ -156,6 +159,7 @@ function gridNeighbours(i){return [i-3,i+3,...(i%3?[i-1]:[]),...(i%3<2?[i+1]:[])
 function gridMove(i){const z=grid.indexOf(0);if(!gridNeighbours(z).includes(i))return;[grid[z],grid[i]]=[grid[i],grid[z]];gridMoves++;gridRender();if(gridSolved()){$('grid-status').textContent='Solved in '+gridMoves+' moves. Excellent work!';if(!gridBest||gridMoves<gridBest){gridBest=gridMoves;try{localStorage.setItem('ia-gridlock-best',String(gridBest))}catch(e){}gridRender()}}else $('grid-status').textContent='Keep going. The empty square is your space to move.'}
 function gridNew(){grid=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let n=0;n<90;n++){const z=grid.indexOf(0),opts=gridNeighbours(z).filter(x=>x!==prev);const next=opts[Math.floor(Math.random()*opts.length)];[grid[z],grid[next]]=[grid[next],grid[z]];prev=z}if(gridSolved())return gridNew();gridMoves=0;gridRender();$('grid-status').textContent='New solvable puzzle. Find the order.'}
 $('grid-new').addEventListener('click',gridNew);gridNew();signalStats();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 })();
 </script>
 </body>

@@ -18,7 +18,7 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-No build step, account, API key, or backend is currently required.
+No build step, account, API key, or backend is currently required. The feature branch also includes a web app manifest, app icon, and service worker for installability and offline caching when hosted over HTTPS.
 
 ## Data and privacy
 

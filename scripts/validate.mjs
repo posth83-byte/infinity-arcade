@@ -17,7 +17,7 @@ for (const marker of [
   'id="guessForm"', "ia-codebreak-state-v2", "PRACTICE MODE",
   'id="signal-start"', 'id="grid-new"', "@media(max-width:",
   "prefers-reduced-motion", "ia-signalshift-best",
-  'rel="manifest"', "navigator.serviceWorker.register"
+  'rel="manifest"', "navigator.serviceWorker.register", "function safeGet(key)", "function safeSet(key,value)", "signalClearTimers()", "signalSequenceTimer"
 ]) assert.ok(html.includes(marker), "Missing feature marker: " + marker);
 
 assert.equal(manifest.name, "Infinity Arcade");

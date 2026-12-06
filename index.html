@@ -114,14 +114,16 @@ const dateKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),St
 const prettyDate=dateKey.replaceAll('-','.');
 $('dateLabel').textContent='CASE '+prettyDate;
 $('year').textContent=today.getFullYear();
+function safeGet(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function safeSet(key,value){try{localStorage.setItem(key,value);return true}catch(e){return false}}
 const STATE_KEY='ia-codebreak-state-v2';
 const STATS_KEY='ia-codebreak-stats-v2';
 const blankStats=()=>({played:0,wins:0,streak:0,lastWin:null,lastPlayed:null});
 let stats=blankStats(),daily={date:dateKey,attempts:[],finished:false,won:false};
-try{stats={...stats,...JSON.parse(localStorage.getItem(STATS_KEY)||'{}')}}catch(e){}
-try{const saved=JSON.parse(localStorage.getItem(STATE_KEY)||'null');if(saved&&saved.date===dateKey)daily={...daily,...saved}}catch(e){}
+try{stats={...stats,...JSON.parse(safeGet(STATS_KEY)||'{}')}}catch(e){}
+try{const saved=JSON.parse(safeGet(STATE_KEY)||'null');if(saved&&saved.date===dateKey)daily={...daily,...saved}}catch(e){}
 let practice=false,practiceSecret='',practiceAttempts=[],practiceFinished=false,practiceWon=false;
-function save(){try{localStorage.setItem(STATS_KEY,JSON.stringify(stats));localStorage.setItem(STATE_KEY,JSON.stringify(daily))}catch(e){}renderStats()}
+function save(){safeSet(STATS_KEY,JSON.stringify(stats));safeSet(STATE_KEY,JSON.stringify(daily));renderStats()}
 function renderStats(){$('played').textContent=stats.played;$('wins').textContent=stats.wins;$('streak').textContent=stats.streak;$('rate').textContent=stats.played?Math.round(stats.wins/stats.played*100)+'%':'—'}
 function seededCode(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);let digits='0123456789',out='';while(out.length<4){h=(Math.imul(h,1664525)+1013904223)>>>0;const i=h%digits.length;out+=digits[i];digits=digits.slice(0,i)+digits.slice(i+1)}return out}
 function activeAttempts(){return practice?practiceAttempts:daily.attempts}
@@ -144,19 +146,24 @@ $('newGame').addEventListener('click',()=>{if(!practice){practice=true;practiceS
 if(daily.finished)setNotice(daily.won?'DAILY CASE SOLVED. Come back tomorrow for a new code.':'TODAY\'S CASE IS COMPLETE. Come back tomorrow for a new challenge.');
 renderStats();render();
 
-const signalTiles=[...document.querySelectorAll('.signal-tile')];let signalSequence=[],signalInput=[],signalLevel=1,signalMistakes=0,signalBest=Number(localStorage.getItem("ia-signalshift-best")||0),signalLocked=true;
-function signalStatus(t){$('signal-status').textContent=t}function signalSaveBest(){try{localStorage.setItem('ia-signalshift-best',String(signalBest))}catch(e){}}function signalStats(){$('signal-level').textContent='LEVEL '+signalLevel;$('signal-stats').textContent='Best level: '+signalBest+' · Mistakes: '+signalMistakes+' / 3'}
-function signalFlash(i){signalTiles[i].dataset.lit='1';setTimeout(()=>delete signalTiles[i].dataset.lit,300)}
-function signalPlay(){signalLocked=true;signalInput=[];signalStatus('Watch the signal sequence…');let n=0;const timer=setInterval(()=>{if(n>=signalSequence.length){clearInterval(timer);signalLocked=false;signalStatus('Your turn. Repeat the sequence.');return}signalFlash(signalSequence[n++])},620)}
+const signalTiles=[...document.querySelectorAll('.signal-tile')];
+let signalSequence=[],signalInput=[],signalLevel=1,signalMistakes=0,signalBest=Number(safeGet('ia-signalshift-best')||0),signalLocked=true;
+let signalSequenceTimer=null,signalAdvanceTimer=null,signalFlashTimers=[];
+function signalClearTimers(){if(signalSequenceTimer!==null){clearInterval(signalSequenceTimer);signalSequenceTimer=null}if(signalAdvanceTimer!==null){clearTimeout(signalAdvanceTimer);signalAdvanceTimer=null}signalFlashTimers.forEach(clearTimeout);signalFlashTimers=[];signalTiles.forEach(tile=>delete tile.dataset.lit)}
+function signalStatus(t){$('signal-status').textContent=t}
+function signalSaveBest(){safeSet('ia-signalshift-best',String(signalBest))}
+function signalStats(){$('signal-level').textContent='LEVEL '+signalLevel;$('signal-stats').textContent='Best level: '+signalBest+' · Mistakes: '+signalMistakes+' / 3'}
+function signalFlash(i){signalTiles[i].dataset.lit='1';const timer=setTimeout(()=>{delete signalTiles[i].dataset.lit;signalFlashTimers=signalFlashTimers.filter(id=>id!==timer)},300);signalFlashTimers.push(timer)}
+function signalPlay(){if(signalSequenceTimer!==null)clearInterval(signalSequenceTimer);signalLocked=true;signalInput=[];signalStatus('Watch the signal sequence…');let n=0;signalSequenceTimer=setInterval(()=>{if(n>=signalSequence.length){clearInterval(signalSequenceTimer);signalSequenceTimer=null;signalLocked=false;signalStatus('Your turn. Repeat the sequence.');return}signalFlash(signalSequence[n++])},620)}
 function signalNext(){signalSequence.push(Math.floor(Math.random()*5));signalStats();signalPlay()}
-function signalReset(){signalSequence=[];signalInput=[];signalLevel=1;signalMistakes=0;signalLocked=true;signalStats();signalStatus('Signal reset. Press start to try again.')}
+function signalReset(){signalClearTimers();signalSequence=[];signalInput=[];signalLevel=1;signalMistakes=0;signalLocked=true;signalStats();signalStatus('Signal reset. Press start to try again.')}
 $('signal-start').addEventListener('click',()=>{signalReset();signalNext()});
-signalTiles.forEach(tile=>tile.addEventListener('click',()=>{if(signalLocked)return;const value=Number(tile.dataset.i);signalFlash(value);if(value!==signalSequence[signalInput.length]){signalMistakes++;signalStats();if(signalMistakes>=3){signalLocked=true;signalBest=Math.max(signalBest,signalLevel-1);signalSaveBest();signalStats();signalStatus('Signal lost. You reached level '+signalLevel+'. Start a new run to try again.')}else{signalInput=[];signalStatus('Missed signal. Mistake '+signalMistakes+' of 3. Watch again.');setTimeout(signalPlay,650)}return}signalInput.push(value);if(signalInput.length===signalSequence.length){signalLocked=true;signalBest=Math.max(signalBest,signalLevel);signalSaveBest();signalStats();signalStatus('Sequence matched. Next level incoming…');signalLevel++;setTimeout(signalNext,850)}}));
-let grid=[1,2,3,4,5,6,7,8,0],gridMoves=0,gridBest=Number(localStorage.getItem('ia-gridlock-best')||0);
+signalTiles.forEach(tile=>tile.addEventListener('click',()=>{if(signalLocked)return;const value=Number(tile.dataset.i);signalFlash(value);if(value!==signalSequence[signalInput.length]){signalMistakes++;signalStats();if(signalMistakes>=3){signalLocked=true;signalBest=Math.max(signalBest,signalLevel-1);signalSaveBest();signalStats();signalStatus('Signal lost. You reached level '+signalLevel+'. Start a new run to try again.')}else{signalInput=[];signalStatus('Missed signal. Mistake '+signalMistakes+' of 3. Watch again.');if(signalAdvanceTimer!==null)clearTimeout(signalAdvanceTimer);signalAdvanceTimer=setTimeout(()=>{signalAdvanceTimer=null;signalPlay()},650)}return}signalInput.push(value);if(signalInput.length===signalSequence.length){signalLocked=true;signalBest=Math.max(signalBest,signalLevel);signalSaveBest();signalStats();signalStatus('Sequence matched. Next level incoming…');signalLevel++;if(signalAdvanceTimer!==null)clearTimeout(signalAdvanceTimer);signalAdvanceTimer=setTimeout(()=>{signalAdvanceTimer=null;signalNext()},850)}}));
+let grid=[1,2,3,4,5,6,7,8,0],gridMoves=0,gridBest=Number(safeGet('ia-gridlock-best')||0);
 function gridSolved(){return grid.every((v,i)=>v===((i+1)%9))}
 function gridRender(){const board=$('grid-board');board.innerHTML='';grid.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='grid-tile'+(v===0?' blank':'');b.textContent=v||'';b.setAttribute('aria-label',v?'Move tile '+v:'Empty space');b.disabled=v===0;b.addEventListener('click',()=>gridMove(i));board.appendChild(b)});$('grid-moves').textContent=gridMoves+' MOVES';$('grid-best').textContent='Best: '+(gridBest||'—')+' moves'}
 function gridNeighbours(i){return [i-3,i+3,...(i%3?[i-1]:[]),...(i%3<2?[i+1]:[])].filter(n=>n>=0&&n<9&&Math.abs((n%3)-(i%3))+Math.abs(Math.floor(n/3)-Math.floor(i/3))===1)}
-function gridMove(i){const z=grid.indexOf(0);if(!gridNeighbours(z).includes(i))return;[grid[z],grid[i]]=[grid[i],grid[z]];gridMoves++;gridRender();if(gridSolved()){$('grid-status').textContent='Solved in '+gridMoves+' moves. Excellent work!';if(!gridBest||gridMoves<gridBest){gridBest=gridMoves;try{localStorage.setItem('ia-gridlock-best',String(gridBest))}catch(e){}gridRender()}}else $('grid-status').textContent='Keep going. The empty square is your space to move.'}
+function gridMove(i){const z=grid.indexOf(0);if(!gridNeighbours(z).includes(i))return;[grid[z],grid[i]]=[grid[i],grid[z]];gridMoves++;gridRender();if(gridSolved()){$('grid-status').textContent='Solved in '+gridMoves+' moves. Excellent work!';if(!gridBest||gridMoves<gridBest){gridBest=gridMoves;safeSet('ia-gridlock-best',String(gridBest))gridRender()}}else $('grid-status').textContent='Keep going. The empty square is your space to move.'}
 function gridNew(){grid=[1,2,3,4,5,6,7,8,0];let prev=-1;for(let n=0;n<90;n++){const z=grid.indexOf(0),opts=gridNeighbours(z).filter(x=>x!==prev);const next=opts[Math.floor(Math.random()*opts.length)];[grid[z],grid[next]]=[grid[next],grid[z]];prev=z}if(gridSolved())return gridNew();gridMoves=0;gridRender();$('grid-status').textContent='New solvable puzzle. Find the order.'}
 $('grid-new').addEventListener('click',gridNew);gridNew();signalStats();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}

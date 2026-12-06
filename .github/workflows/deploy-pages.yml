@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "gem-rush-deluxe.html"
       - "manifest.webmanifest"
       - "icon.svg"
       - "sw.js"

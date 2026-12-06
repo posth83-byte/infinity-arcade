@@ -80,8 +80,8 @@ async function resolve(initial){busy=true;let hits=initial,chain=0;while(hits&&h
 hits=expandPower(board,hits);score+=hits.size*60*chain;playTone(480+chain*100,.1);hits.forEach(i=>{if(board[i])board[i]=null});render();await delay($('reduced').checked?30:170);collapse();render();await delay($('reduced').checked?20:100);hits=new Set(findMatches(board).flatMap(g=>g.cells));if(chain>12)break}
 combo=1;busy=false;render();if(score>best){best=score;localStorage.setItem('ia-gemrush-deluxe-best',String(best));$('best').textContent=best.toLocaleString()}
 if(score>=goal())finish(true);else if(moves<=0)finish(false);else if(!hasMove(board)){board=fresh();say('No moves left on the board — fresh gems!')}else say(chain>1?'Amazing! '+chain+' cascades!':'Nice match! Keep the chain going.')}
-function finish(won){busy=true;$('modalEmoji').textContent=won?'🏆':'💫';$('modalTitle').textContent=won?'Level complete!':'Out of moves';$('modalText').textContent=won?'You scored '+score.toLocaleString()+' points. Ready for the next challenge?':'You scored '+score.toLocaleString()+'. Try a different strategy and beat your best.';$('modalButton').textContent=won?'NEXT LEVEL':'TRY AGAIN';$('modal').classList.add('show')}
-function hideModal(){$('modal').classList.remove('show')}
+function finish(won){busy=true;$('modalEmoji').textContent=won?'🏆':'💫';$('modalTitle').textContent=won?'Level complete!':'Out of moves';$('modalText').textContent=won?'You scored '+score.toLocaleString()+' points. Ready for the next challenge?':'You scored '+score.toLocaleString()+'. Try a different strategy and beat your best.';$('modalButton').textContent=won?'NEXT LEVEL':'TRY AGAIN';$('overlay').classList.add('show')}
+function hideModal(){$('overlay').classList.remove('show')}
 async function swap(a,b){if(busy||!adj(a,b))return;selected=-1;[board[a],board[b]]=[board[b],board[a]];const groups=findMatches(board);if(!groups.length){[board[a],board[b]]=[board[b],board[a]];render();say('No match that time. Try a different swap.');playTone(180,.05);return}moves--;render();say('Sweet match!');await resolve(new Set(groups.flatMap(g=>g.cells)))}
 function tap(i){if(busy)return;if(selected<0){selected=i;render();return}if(selected===i){selected=-1;render();return}if(!adj(selected,i)){selected=i;render();return}swap(selected,i)}
 function newGame(){hideModal();level=1;startLevel()}
@@ -89,7 +89,6 @@ function startLevel(){board=fresh();moves=30;score=0;selected=-1;busy=false;comb
 function hint(){if(busy)return;for(let i=0;i<64;i++)for(let j of [i%8<7?i+1:-1,i<56?i+8:-1])if(j>=0){[board[i],board[j]]=[board[j],board[i]];let yes=findMatches(board).length>0;[board[i],board[j]]=[board[j],board[i]];if(yes){selected=i;render();say('Try the glowing gem and its neighbour.');return}}}
 function shuffle(){if(busy)return;board=fresh();selected=-1;render();say('Board shuffled. New combinations await.')}
 $('newGame').onclick=newGame;$('hint').onclick=hint;$('shuffle').onclick=shuffle;$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');playTone(700)};$('modalButton').onclick=()=>{hideModal();if(score>=goal()){level++;startLevel()}else startLevel()};
-$('modal').id='overlay';$('overlay').id='modal';
 startLevel();
 })();
 </script></body></html>
